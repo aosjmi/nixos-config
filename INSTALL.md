@@ -33,6 +33,9 @@ mount --mkdir -o umask=077 /dev/disk/by-label/boot /mnt/boot
 
 ## 3. 設定を取ってきてインストール
 
+手順 2 の `sudo -i` で root になっていること。`sudo` を付けて個別に実行すると
+`NIX_CONFIG` が引き継がれず、flake が使えないエラーになる。
+
 ```sh
 export NIX_CONFIG="experimental-features = nix-command flakes"
 
