@@ -3,7 +3,11 @@
 {
   # ---------- ブート ----------
   boot.loader.systemd-boot.enable = true;
+  boot.loader.systemd-boot.configurationLimit = 10; # EFI (1GB) が溢れないように
   boot.loader.efi.canTouchEfiVariables = true;
+
+  # スワップはパーティションを作らず、メモリ圧縮の zram を使う
+  zramSwap.enable = true;
 
   # ---------- ハードウェア ----------
   nixpkgs.config.allowUnfree = true;
