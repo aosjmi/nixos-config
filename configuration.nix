@@ -41,6 +41,16 @@
     wrapperFeatures.gtk = true;
     # sway は NVIDIA を公式サポートしていないため必要
     extraOptions = [ "--unsupported-gpu" ];
+    # swaylock の設定 (ぼかし・時計) が swaylock-effects 前提なので差し替える
+    extraPackages = with pkgs; [
+      brightnessctl
+      foot
+      grim
+      pulseaudio
+      swayidle
+      swaylock-effects
+      wmenu
+    ];
   };
 
   services.displayManager.sddm = {
@@ -140,6 +150,12 @@
     pavucontrol
     polkit_gnome
     sway-contrib.inactive-windows-transparency
+    sway-contrib.grimshot
+    playerctl
+    libnotify
+    jq
+    wl-mirror
+    (python3.withPackages (ps: [ ps.i3ipc ])) # ~/.local/bin/sway-swapnext 用
 
     # アプリ
     chromium
