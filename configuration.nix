@@ -139,6 +139,9 @@
   };
   programs.nano.enable = true;
 
+  # ノートから持ってきた、ほかのディストリ向けバイナリ (~/.bin, rustup, npm など) を動かす
+  programs.nix-ld.enable = true;
+
   environment.systemPackages = with pkgs; [
     # sway 周り (dotfiles が使っているもの)
     waybar
@@ -174,6 +177,7 @@
     zathura
 
     # CLI
+    rsync
     gh
     jujutsu
     chezmoi
