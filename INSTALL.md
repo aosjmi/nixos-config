@@ -46,7 +46,7 @@ nix shell nixpkgs#git -c git clone https://github.com/aosjmi/nixos-config /mnt/e
 cp /mnt/etc/nixos/hardware-configuration.nix /mnt/etc/nixos/config/
 nix shell nixpkgs#git -c git -C /mnt/etc/nixos/config add hardware-configuration.nix
 
-nixos-install --flake /mnt/etc/nixos/config#desktop
+nixos-install --flake '/mnt/etc/nixos/config#desktop'
 # 最後に root のパスワードを聞かれる
 
 nixos-enter --root /mnt -c 'passwd neb'
@@ -80,13 +80,13 @@ exec python /usr/share/sway-contrib/inactive-windows-transparency.py --opacity 0
 `configuration.nix` を編集してから:
 
 ```sh
-sudo nixos-rebuild switch --flake /etc/nixos/config#desktop
+sudo nixos-rebuild switch --flake '/etc/nixos/config#desktop'
 ```
 
 パッケージの更新:
 
 ```sh
-cd /etc/nixos/config && nix flake update && sudo nixos-rebuild switch --flake .#desktop
+cd /etc/nixos/config && nix flake update && sudo nixos-rebuild switch --flake '.#desktop'
 ```
 
 ## AI 用に別カーソルを使う (sway の seat)
