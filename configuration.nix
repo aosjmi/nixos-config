@@ -1,0 +1,151 @@
+{ config, pkgs, ... }:
+
+{
+  # ---------- ブート ----------
+  boot.loader.systemd-boot.enable = true;
+  boot.loader.efi.canTouchEfiVariables = true;
+
+  # ---------- ハードウェア ----------
+  nixpkgs.config.allowUnfree = true;
+  hardware.enableRedistributableFirmware = true;
+  hardware.cpu.amd.updateMicrocode = true;
+
+  hardware.graphics = {
+    enable = true;
+    enable32Bit = true; # Steam 用
+  };
+
+  # RTX 5060 Ti (Blackwell) はオープン版カーネルモジュールが必須
+  services.xserver.videoDrivers = [ "nvidia" ];
+  hardware.nvidia = {
+    open = true;
+    modesetting.enable = true;
+    package = config.boot.kernelPackages.nvidiaPackages.stable;
+  };
+
+  # ---------- ネットワーク・地域 ----------
+  networking.hostName = "desktop";
+  networking.networkmanager.enable = true;
+
+  time.timeZone = "Asia/Tokyo";
+  i18n.defaultLocale = "en_US.UTF-8";
+  console.keyMap = "us";
+
+  # ---------- デスクトップ (sway) ----------
+  programs.sway = {
+    enable = true;
+    wrapperFeatures.gtk = true;
+    # sway は NVIDIA を公式サポートしていないため必要
+    extraOptions = [ "--unsupported-gpu" ];
+  };
+
+  services.displayManager.sddm = {
+    enable = true;
+    wayland.enable = true;
+  };
+
+  programs.thunar.enable = true;
+
+  # polkit_gnome のエージェントを /run/current-system/sw/libexec から起動できるようにする
+  environment.pathsToLink = [ "/libexec" ];
+
+  # AI 操作用の仮想入力 (別 seat に割り当てて自分のカーソルと分ける)
+  programs.ydotool.enable = true;
+
+  # ---------- 日本語入力 ----------
+  i18n.inputMethod = {
+    enable = true;
+    type = "fcitx5";
+    fcitx5.waylandFrontend = true;
+    fcitx5.addons = [ pkgs.fcitx5-mozc ];
+  };
+
+  fonts.packages = with pkgs; [
+    noto-fonts
+    noto-fonts-cjk-sans
+    noto-fonts-cjk-serif
+    noto-fonts-color-emoji
+    source-han-sans
+    source-han-serif
+    ipafont
+    ipaexfont
+    hackgen-font
+    hackgen-nf-font
+    nerd-fonts.jetbrains-mono
+  ];
+
+  # ---------- 音声 ----------
+  security.rtkit.enable = true;
+  services.pipewire = {
+    enable = true;
+    alsa.enable = true;
+    alsa.support32Bit = true;
+    pulse.enable = true;
+  };
+
+  # ---------- ユーザー ----------
+  programs.zsh.enable = true;
+  users.users.neb = {
+    isNormalUser = true;
+    shell = pkgs.zsh;
+    extraGroups = [
+      "wheel"
+      "networkmanager"
+      "video"
+      "audio"
+      config.programs.ydotool.group
+    ];
+  };
+
+  # ---------- アプリ ----------
+  programs.steam.enable = true;
+  programs.git.enable = true;
+  programs.nano.enable = true;
+
+  environment.systemPackages = with pkgs; [
+    # sway 周り (dotfiles が使っているもの)
+    waybar
+    mako
+    wofi
+    foot
+    swaybg
+    wlsunset
+    cliphist
+    wl-clipboard
+    grim
+    slurp
+    wtype
+    pavucontrol
+    polkit_gnome
+    sway-contrib.inactive-windows-transparency
+
+    # アプリ
+    chromium
+    zed-editor
+    discord
+    mpv
+    zathura
+
+    # CLI
+    gh
+    jujutsu
+    chezmoi
+    ripgrep
+    fd
+    fzf
+    eza
+    bat
+    zoxide
+    yazi
+    btop
+  ];
+
+  # ---------- Nix ----------
+  nix.settings.experimental-features = [
+    "nix-command"
+    "flakes"
+  ];
+
+  # インストール時のバージョン。後から変更しない
+  system.stateVersion = "26.11";
+}
