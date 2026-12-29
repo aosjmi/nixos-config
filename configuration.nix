@@ -99,7 +99,25 @@
       "audio"
       config.programs.ydotool.group
     ];
+    # ノート (Inspiron) からの SSH 用
+    openssh.authorizedKeys.keys = [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIESMPF4inJIulV53fHI6zqbwD3aJ0c3+EL8jAGRqC88E"
+    ];
   };
+
+  # ---------- SSH (鍵認証のみ) ----------
+  services.openssh = {
+    enable = true;
+    settings = {
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
+      PermitRootLogin = "no";
+    };
+  };
+
+  # Chromium のパスワード・Cookie の暗号鍵を保存する。ログイン時に自動で開く
+  services.gnome.gnome-keyring.enable = true;
+  security.pam.services.sddm.enableGnomeKeyring = true;
 
   # ---------- アプリ ----------
   programs.steam.enable = true;
@@ -125,8 +143,12 @@
 
     # アプリ
     chromium
+    firefox-devedition
+    thunderbird
     zed-editor
     discord
+    slack
+    telegram-desktop
     mpv
     zathura
 
