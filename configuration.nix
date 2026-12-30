@@ -173,6 +173,7 @@
     discord
     slack
     telegram-desktop
+    proton-vpn
     mpv
     zathura
 
